@@ -87,13 +87,14 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      PIAP_SECRETS_DIR: ${{ runner.temp }}/piap-secrets
-      PIAP_MODELS_DIR: ${{ runner.temp }}/piap-models
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Set staging paths
+        run: |
+          echo "PIAP_SECRETS_DIR=$RUNNER_TEMP/piap-secrets" >> "$GITHUB_ENV"
+          echo "PIAP_MODELS_DIR=$RUNNER_TEMP/piap-models" >> "$GITHUB_ENV"
       - name: Validate Compose, build images, and exercise loopback TLS
         run: |
           install -d -m 0700 "$PIAP_SECRETS_DIR"
