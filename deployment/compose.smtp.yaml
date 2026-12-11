@@ -1,0 +1,37 @@
+services:
+  api:
+    environment: &smtp
+      AUTH_EMAIL_MODE: smtp
+      AUTH_EMAIL_APP_URL: ${AUTH_EMAIL_APP_URL:?Set the canonical HTTPS origin}
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_TRANSPORT: ${SMTP_TRANSPORT:-starttls}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_FROM: ${SMTP_FROM:?Set SMTP_FROM}
+    secrets: [smtp_password, mail_token_key]
+  mail:
+    image: piap-api:stage
+    pull_policy: never
+    command: ["python", "-m", "piap.account_mail"]
+    environment:
+      <<: *smtp
+      DATABASE_URL: postgresql+psycopg://piap_app_staging@db:5432/piap
+    secrets:
+      - source: database_runtime_password
+        target: database_password
+      - smtp_password
+      - mail_token_key
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks: [database, frontend]
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
+    read_only: true
+    security_opt: [no-new-privileges:true]
+secrets:
+  smtp_password:
+    file: ${PIAP_SECRETS_DIR:?Set the private secrets directory}/smtp_password
+  mail_token_key:
+    file: ${PIAP_SECRETS_DIR}/mail_token_key

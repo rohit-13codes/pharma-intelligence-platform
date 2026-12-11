@@ -1,0 +1,39 @@
+{
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.89.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-is": "^19.3.1",
+    "recharts": "^3.11.3",
+    "tailwind-merge": "^3.7.3"
+  },
+  "name": "piap-dashboard",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test:browser": "node tests/operations.browser.cjs",
+    "test:intelligence": "node tests/intelligence.browser.cjs",
+    "test:day4": "node tests/day4.browser.cjs",
+    "test:day5": "node tests/day5.browser.cjs"
+  },
+  "private": true,
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@4",
+    "esbuild": "npm:esbuild-wasm@0.28.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "playwright-core": "1.65.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^7.3.8"
+  }
+}

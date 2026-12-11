@@ -1,0 +1,32 @@
+{
+    admin off
+    skip_install_trust
+    auto_https disable_redirects
+    storage file_system {$PIAP_CADDY_DATA:/data/caddy}
+}
+
+https://localhost:8443 {
+    bind {$PIAP_WEB_BIND:127.0.0.1}
+    tls internal
+    header {
+        Strict-Transport-Security "max-age=86400"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer"
+        Content-Security-Policy "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; form-action 'self'"
+    }
+
+    handle /api/* {
+        reverse_proxy {$PIAP_API_UPSTREAM:api:8000} {
+            transport http {
+                response_header_timeout 20s
+            }
+        }
+    }
+
+    handle {
+        root * {$PIAP_WEB_ROOT:/srv}
+        try_files {path} /index.html
+        file_server
+    }
+}

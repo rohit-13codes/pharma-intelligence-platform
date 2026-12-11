@@ -1,0 +1,15 @@
+name: piap-cloud
+services:
+  api:
+    environment:
+      PIAP_ENV: cloud
+      AUTH_ORIGINS: https://${PIAP_DOMAIN:?Configure your authorized hostname}
+      TRUSTED_HOSTS: ${PIAP_DOMAIN},127.0.0.1
+  web:
+    environment:
+      PIAP_DOMAIN: ${PIAP_DOMAIN}
+    ports: !override
+      - "80:8080"
+      - "443:8443"
+    volumes:
+      - ./Caddyfile.cloud:/etc/caddy/Caddyfile:ro

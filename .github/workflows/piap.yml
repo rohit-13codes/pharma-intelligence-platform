@@ -1,0 +1,124 @@
+name: PIAP verification and packaging
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17.12-bookworm
+        env:
+          POSTGRES_USER: piap_ci
+          POSTGRES_PASSWORD: ci-ephemeral-only
+          POSTGRES_DB: piap_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U piap_ci -d piap_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://piap_ci:ci-ephemeral-only@127.0.0.1:5432/piap_ci
+      PYTHONPATH: backend
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install and validate dependencies
+        run: |
+          python -m pip install -r backend/requirements.txt
+          python -m pip check
+          npm ci --prefix frontend
+      - name: Scan dependencies and repository history
+        run: |
+          mkdir -p .local/verification
+          python -m venv .local/audit-tool
+          .local/audit-tool/bin/pip install pip-audit==2.10.1
+          .local/audit-tool/bin/pip-audit --no-deps --disable-pip -r backend/requirements.txt -f json -o .local/verification/python-audit.json
+          npm audit --prefix frontend --audit-level=high --json > .local/verification/npm-audit.json
+          docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git --redact=100 /repo
+      - name: Migrate and seed the ephemeral database
+        run: |
+          python -m alembic -c backend/alembic.ini upgrade 0008
+          python -m piap.seed
+          python -m piap.seed_business --as-of 2026-12-09
+          python -m alembic -c backend/alembic.ini upgrade head
+          python -m alembic -c backend/alembic.ini check
+      - name: Verify runtime grants and recovery
+        run: |
+          python scripts/provision_runtime.py piap_app_ci .local/ci-runtime-url
+          DATABASE_URL="$(cat .local/ci-runtime-url)" python scripts/verify_runtime.py
+          python scripts/backup_restore.py .local/ci.dump --restore-db piap_restore_ci
+      - name: Run backend regression tests
+        run: |
+          python -m pytest backend/tests/test_dashboard.py -k test_seed_is_repeatable --junitxml=.local/verification/owner.xml
+          DATABASE_URL="$(cat .local/ci-runtime-url)" python -m pytest backend/tests -k "not test_seed_is_repeatable" --junitxml=.local/verification/runtime.xml
+      - name: Build the frontend
+        run: npm run build --prefix frontend
+      - uses: actions/upload-artifact@v6
+        with:
+          name: piap-verification
+          path: .local/verification/
+          include-hidden-files: true
+          retention-days: 7
+
+  containers:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PIAP_SECRETS_DIR: ${{ runner.temp }}/piap-secrets
+      PIAP_MODELS_DIR: ${{ runner.temp }}/piap-models
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate Compose, build images, and exercise loopback TLS
+        run: |
+          install -d -m 0700 "$PIAP_SECRETS_DIR"
+          mkdir -p "$PIAP_MODELS_DIR"
+          for name in pg_admin_password database_owner_password database_runtime_password auth_signing_key; do
+            openssl rand -hex 48 > "$PIAP_SECRETS_DIR/$name"
+            chmod 0444 "$PIAP_SECRETS_DIR/$name"
+          done
+          docker compose -f deployment/compose.yaml config --quiet
+          docker compose -f deployment/compose.yaml up --build -d --wait --wait-timeout 150
+          docker compose -f deployment/compose.yaml run --rm --no-deps migrate python -m piap.seed
+          docker compose -f deployment/compose.yaml exec -T api python scripts/verify_runtime.py
+          docker compose -f deployment/compose.yaml exec -T web cat /data/caddy/pki/authorities/local/root.crt > "$RUNNER_TEMP/piap-ca.crt"
+          curl --retry 5 --retry-all-errors --fail --silent --show-error --cacert "$RUNNER_TEMP/piap-ca.crt" https://localhost:8443/
+          curl --fail --silent --show-error --cacert "$RUNNER_TEMP/piap-ca.crt" https://localhost:8443/api/health
+          test "$(curl --silent --cacert "$RUNNER_TEMP/piap-ca.crt" -o /dev/null -w '%{http_code}' https://localhost:8443/api/dashboard)" = 401
+      - name: Stop staging project
+        if: always()
+        run: docker compose -f deployment/compose.yaml stop
+      - name: Package deployment images
+        if: github.event_name == 'workflow_dispatch'
+        run: docker save piap-api:stage piap-web:stage | gzip > piap-images.tar.gz
+      - uses: actions/upload-artifact@v6
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: piap-staging-images
+          path: piap-images.tar.gz
+          retention-days: 7
