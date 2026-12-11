@@ -1,4 +1,4 @@
-﻿# Known limitations
+# Known limitations
 
 | Area | Current boundary |
 | --- | --- |
@@ -10,4 +10,4 @@
 | Email and recovery | SMTP was verified against a controlled receiver. Live provider delivery and external retention remain unverified. Local recovery depends on retained secrets and artifacts. |
 | Deployment | The active demo is native and loopback-bound. Docker runtime, hosted Actions, external SMTP, off-host backup and AWS deployment remain separate approval and verification gates. |
 | Capacity | The benchmark used one Windows machine and a paced read mix with 25 clients. Database pool saturation was observed. Sustained writes and multi-instance operation need dedicated testing. |
-| Publication | The v1.0.0 candidate awaits owner approval for publication and licensing. |
+| Publication | The source uses MIT. The v1.0.0 GitHub release requires separate owner approval. |

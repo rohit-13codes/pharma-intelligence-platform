@@ -1,4 +1,4 @@
-﻿# Pharma Intelligence & Analytics Platform
+# Pharma Intelligence & Analytics Platform
 
 **From batch-level stock to demand forecasts and financial reporting in one auditable application.**
 
@@ -147,7 +147,7 @@ The 25-client local test completed 7,205 requests in 300.81 seconds with zero er
 
 The **v1.0.0 candidate** is prepared for review. Docker runtime, hosted CI, real SMTP delivery, AWS deployment and off-host recovery remain verification gates. Forecasts and financial measures describe fictional data and a single operation with USD reporting. The [known limitations](KNOWN_LIMITATIONS.md) and [v2.0 roadmap](PROJECT_SUMMARY.md#v20-roadmap) describe what remains.
 
-**Author and licensing.** This is an independent, AI-assisted project maintained by its owner. MIT is recommended for public portfolio reuse, subject to the owner's approval. A project license has yet to be applied. Publication instructions are in [CONTRIBUTING.md](CONTRIBUTING.md).
+**Author and licensing.** This is an independent, AI-assisted project maintained by its owner. PIAP source is available under the [MIT License](LICENSE). Publication instructions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 
 Third-party attribution and dependency licensing are documented in [Third-party notices](THIRD_PARTY_NOTICES.md).

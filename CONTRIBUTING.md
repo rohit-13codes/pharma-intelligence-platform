@@ -11,7 +11,7 @@ Use Python 3.13, PostgreSQL 17 and the frontend npm lockfile. Read [AGENTS.md](A
 
 ## GitHub publication after approval
 
-Recommended repository name is **pharma-intelligence-platform**. The current workspace was initialized without a first commit or configured remote. Obtain the project owner's approval for public release, the author attribution, an open-source license and any screenshots. MIT is recommended for simple public reuse. No license file has been applied.
+Recommended repository name is **pharma-intelligence-platform**. The project source uses the [MIT License](LICENSE). Owner approval is required for GitHub release publication.
 
 After approval, create an empty repository at [GitHub New Repository](https://github.com/new) under the approved account. Skip GitHub's initial README, ignore file and license options so that the reviewed workspace supplies those files. Authenticate with Git Credential Manager or configured SSH. Keep access tokens out of remote URLs and commands. [GitHub import instructions](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github)
 

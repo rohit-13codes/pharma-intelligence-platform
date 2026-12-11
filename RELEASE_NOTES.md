@@ -33,6 +33,6 @@ Obtain explicit owner approval for an active demo upgrade. Verify any new writes
 
 ## Candidate publication
 
-The recommended repository name is `pharma-intelligence-platform`. The workspace has no configured remote or existing commit history. Review the [publication checklist and exact commands](CONTRIBUTING.md), [limitations](KNOWN_LIMITATIONS.md), [architecture](ARCHITECTURE.md), and [operations runbook](OPERATIONS_RUNBOOK.md) before authorizing the first push or a GitHub release. A project license and publication decision are still pending.
+The recommended repository name is `pharma-intelligence-platform`. The project source uses the [MIT License](LICENSE). Review the [publication checklist and exact commands](CONTRIBUTING.md), [limitations](KNOWN_LIMITATIONS.md), [architecture](ARCHITECTURE.md), and [operations runbook](OPERATIONS_RUNBOOK.md) before authorizing the first push or a GitHub release. Publishing the GitHub release requires separate owner approval.
 
 [Portfolio resume bullets](CAREER_PORTFOLIO.md) · [Interview guide](INTERVIEW_GUIDE.md) · [Demo storyboard](DEMO_SCRIPT.md) · [Screenshot gallery](documentation/SCREENSHOTS.md) · [v2.0 roadmap](PROJECT_SUMMARY.md#v20-roadmap)
